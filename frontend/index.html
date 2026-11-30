@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="ko-session" content="__SESSION_TOKEN__" />
+  <title>Knowledge Organizer — 1-A</title>
+  <style>
+    :root { --bg:#f6f7f9; --panel:#fff; --line:#dfe3ea; --ink:#171a21; --muted:#5c6472; --accent:#1d4ed8; --warn:#b45309; --danger:#b91c1c; --ok:#047857; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif; background:var(--bg); color:var(--ink); }
+    header { background:var(--panel); border-bottom:1px solid var(--line); padding:10px 20px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .banner { padding:8px 20px; font-size:13px; border-bottom:1px solid var(--line); }
+    .banner.warn { background:#fffbeb; color:var(--warn); border-color:#fcd34d; }
+    .banner.danger { background:#fef2f2; color:var(--danger); border-color:#fecaca; }
+    .layout { display:grid; grid-template-columns:190px 1fr 320px; min-height:calc(100vh - 52px); }
+    nav { background:var(--panel); border-right:1px solid var(--line); padding:12px; display:flex; flex-direction:column; gap:6px; }
+    nav button { text-align:left; padding:9px 12px; border:1px solid transparent; background:transparent; border-radius:6px; cursor:pointer; font-size:14px; }
+    nav button.active { background:#eff6ff; border-color:#bfdbfe; color:var(--accent); font-weight:600; }
+    main { padding:20px; overflow-y:auto; min-width:0; }
+    aside { background:var(--panel); border-left:1px solid var(--line); padding:14px; font-size:12px; min-width:0; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px; margin-bottom:16px; }
+    h3, h4 { margin:0 0 10px; }
+    textarea, input[type="text"], input[type="file"], select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:6px; font-family:inherit; }
+    textarea { min-height:260px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; }
+    .row { display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap; }
+    .row > * { flex:0 1 auto; }
+    .row > input[type="text"], .row > select, .row > textarea { flex:1 1 220px; }
+    button.primary { background:var(--accent); color:#fff; border:none; padding:9px 14px; border-radius:6px; cursor:pointer; font-weight:600; }
+    button.danger { background:#fff; color:var(--danger); border:1px solid #fecaca; padding:8px 12px; border-radius:6px; cursor:pointer; }
+    button.secondary { background:#fff; color:var(--ink); border:1px solid var(--line); padding:8px 12px; border-radius:6px; cursor:pointer; }
+    button:disabled { opacity:.5; cursor:not-allowed; }
+    .muted { color:var(--muted); font-size:12px; }
+    .err { color:var(--danger); font-size:13px; font-weight:600; }
+    .ok { color:var(--ok); }
+    .tag { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; border:1px solid var(--line); background:#f1f5f9; margin-right:4px; }
+    .tag.bad { background:#fef2f2; color:var(--danger); border-color:#fecaca; }
+    .tag.good { background:#ecfdf5; color:var(--ok); border-color:#a7f3d0; }
+    .tag.warn { background:#fffbeb; color:var(--warn); border-color:#fcd34d; }
+    pre { background:#f8fafc; border:1px solid var(--line); padding:8px; border-radius:6px; overflow:auto; font-size:11px; white-space:pre-wrap; word-break:break-all; max-height:360px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+    .item { border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:8px; cursor:pointer; }
+    .item.sel { border-color:var(--accent); background:#eff6ff; }
+    ul.checks { list-style:none; padding:0; margin:6px 0; font-size:13px; }
+    ul.checks li::before { content:"✔ "; color:var(--ok); }
+    ul.checks li.fail::before { content:"✘ "; color:var(--danger); }
+    @media (max-width:1000px) { .layout { grid-template-columns:150px 1fr; } aside { display:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div><strong>Knowledge Organizer</strong> <span class="muted">v1.5 · 1-A · 승인한 새 노트만 안전하게 생성</span></div>
+    <div id="healthStatus" class="muted">상태 확인 중...</div>
+  </header>
+  <div id="modeBanner" class="banner warn" style="display:none"></div>
+  <div id="recoveryBanner" class="banner danger" style="display:none"></div>
+  <div id="connBanner" class="banner danger" style="display:none">로컬 서버에 연결할 수 없습니다. 승인·저장이 차단되었습니다.</div>
+
+  <div class="layout">
+    <nav id="nav"></nav>
+    <main id="main"></main>
+    <aside><h4>서버 응답 · 로그</h4><pre id="sideLog">대기 중</pre></aside>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# 서버 실행에 필요 (테스트는 표준 라이브러리 unittest 만 사용)
+fastapi>=0.110
+uvicorn>=0.27
+pydantic>=2.5
+python-multipart>=0.0.9   # TXT 업로드(multipart)
+PyYAML>=6.0
+# LLM(Anthropic)은 표준 라이브러리 urllib 으로 호출하므로 별도 SDK 불필요

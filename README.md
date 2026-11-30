@@ -1,0 +1,46 @@
+# Knowledge Organizer 1-A (v1.5)
+
+Obsidian Vault 에 **내가 승인한 새 노트만** 안전하게 만들어 주는 로컬 도구입니다.
+자료(TXT/붙여넣기) → 원본 보존 → AI 이해·폴더 추천 → 노트 초안 → 내가 편집 → 검증 → 승인 → 새 파일 생성(기존 파일은 절대 덮어쓰지 않음).
+
+- 설계: `docs/DESIGN_v1.5.md` (v1.4 기반, 변경점 표시)
+- 같은 Vault 의 Digital Self(OpenCode)와의 충돌 방지: `docs/VAULT_COEXISTENCE.md` ← **먼저 읽기**
+- 검증 현황·한계: `docs/VERIFICATION_STATUS.md`, 테스트 로그 `docs/TEST_LOG.txt`
+- 내 PC 에서 확인할 항목: `docs/WINDOWS_CHECKLIST.md`
+
+## 위치
+- 프로젝트(코드·DB·로그): `C:\ai-projects\knowledge-organizer` — **Vault 밖**
+- Vault: `C:\ai`
+- 데이터 기본값: `KO_HOME` 미지정 시 `C:\ai-projects\knowledge-organizer\ko_data`
+
+## 빠른 시작
+```bash
+pip install -r requirements.txt
+python scripts/run_tests.py                 # 전체 자동 테스트
+# Windows 예시 (Vault 밖에 데이터 폴더 지정 권장)
+set KO_HOME=C:\ko_data
+python scripts/run.py                       # http://127.0.0.1:8000
+python scripts/verify_http.py               # 다른 터미널: HTTP 수준 확인(임시 Vault 사용)
+```
+LLM 없이도 동작합니다(규칙 기반 초안, 화면에 표시). AI 를 쓰려면:
+```bash
+set ANTHROPIC_API_KEY=...
+set KO_LLM_PROVIDER=anthropic
+python scripts/verify_llm.py                # 먼저 연결·모델 이름 확인
+python scripts/run.py
+```
+환경변수 전체 목록은 `scripts/run.py` 상단 설명 참고. 폴더·화면 사용 순서: **1 Vault 연결 → 2 자료 입력 → 3 처리 큐 → 4 검토·승인 → (필요 시) 5 복구**.
+
+## 안전 보장 (모두 자동 테스트로 확인됨)
+- 승인 전에는 Vault 에 아무 파일도 생기지 않음. 스캔은 읽기 전용.
+- 저장은 새 파일만. 같은 경로(대소문자 차이 포함)에 이미 있으면 `CONFLICT` 로 멈추고 기존 파일은 그대로.
+- 저장 도중 프로세스가 죽어도 재시작 시 파일 중복·유실 없이 복구. 최종 파일은 삭제하지 않음.
+- `Digital Self/` 는 스캔·생성·AI 전송에서 코드로 차단. LLM 에는 원문과 허용 폴더의 폴더명·제목만 전송(기존 노트 본문 미전송).
+- 생성 노트의 Frontmatter 는 `ko_` 접두어 키만 사용(다른 시스템과 충돌 없음).
+
+## 구성
+```
+backend/  core/(경로·상태·검증·노트 생성)  services/(스캔·결과·저장·복구·백업)  ai/(파이프라인·클라이언트)  app.py(동작)  main.py(FastAPI)
+frontend/ index.html, app.js      tests/ 89개 + 프론트 스모크      scripts/ run, run_tests, verify_http, verify_llm      docs/
+```
+1-A 범위 밖(미구현): 기존 노트 수정/이동, 새 폴더 생성, File Watcher, 고급 충돌 해결, 유사 문서 상세 비교 — 해당 API 는 501 을 돌려줍니다.

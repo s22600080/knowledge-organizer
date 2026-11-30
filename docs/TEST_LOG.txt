@@ -1,4 +1,4 @@
-실행 시각: 2026-11-30T11:11:00
+실행 시각: 2026-11-30T11:40:42
 Python 3.14.7 / Windows-11-10.0.26300-SP0
 
 test_backup_P1A_23 (tests.test_api.ApiFlow.test_backup_P1A_23) ... ok
@@ -93,7 +93,7 @@ test_terminal_states_have_no_outgoing (tests.test_states.TransitionTable.test_te
 test_script_passes_against_shim (tests.test_verify_http_script.VerifyHttp.test_script_passes_against_shim) ... ok
 
 ----------------------------------------------------------------------
-Ran 89 tests in 32.728s
+Ran 89 tests in 59.464s
 
 OK (skipped=4)
 

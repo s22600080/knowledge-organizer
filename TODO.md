@@ -22,7 +22,7 @@ Vault: `C:\ai`
 | ID | 작업 | 상태 | 완료 기준 |
 |---|---|---|---|
 | V-1 | `scripts/run_tests.py` 전체 실행 | Done | 89건 실행 / 실패 0 / 오류 0 / 스킵 4 (2026-11-30) |
-| V-2 | 프론트 smoke (`node`) | Blocked | node 미설치 — `node --check`·DOM 스모크 미실행 |
+| V-2 | 프론트 smoke (`node`) | Done | Node.js 26.13.1 설치 후 `frontend smoke OK: 16 requests` (2026-11-30) |
 | V-3 | 실제 FastAPI 서버 기동 + HTTP 검증 | Done | 8123 포트 기동, `GET /` 200, `verify_http.py` 38/38 통과 (임시 KO_HOME·임시 Vault) |
 | V-4 | 실제 LLM API 검증 (`verify_llm.py`) | Requires User Decision | API 키 필요 |
 | V-5 | Windows 전용 동작 확인 | Requires User Decision | `docs/WINDOWS_CHECKLIST.md` |

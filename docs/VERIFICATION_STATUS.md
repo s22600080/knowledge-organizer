@@ -12,9 +12,10 @@
 - `scripts/verify_http.py` 38개 항목을 표준 라이브러리 기반 shim 서버로 실제 소켓 통신으로 통과 (`main.py` 의 라우트·핸들러·미들웨어를 그대로 호출)
 - **실제 FastAPI/uvicorn 서버 기동 + 실제 HTTP 검증 (2026-11-30)**: `KO_HOME=임시폴더`, `KO_PORT=8123` 으로 `python scripts/run.py` 실행 → `GET /` 200 → `python scripts/verify_http.py --base http://127.0.0.1:8123` **38/38 통과**. 임시 Vault 만 사용해 실제 Vault 는 건드리지 않았습니다.
 - 전체 자동 테스트 **89건 실행, 실패 0, 오류 0, 건너뜀 4** (`python scripts/run_tests.py`)
+- **프론트엔드 스모크 통과 (2026-11-30)**: Node.js 26.13.1 설치 후 `scripts/run_tests.py` 재실행 → `frontend smoke OK: 16 requests` (이전의 node 미설치 차단 해소)
 
 ## 검증하지 못한 것 (사용자 PC 에서 확인 필요 → `docs/WINDOWS_CHECKLIST.md`)
-1. **프론트엔드 브라우저 실사용**: 이 환경에 `node` 가 없어 `node --check`·가짜 DOM 스모크를 실행하지 못했습니다. 실제 DOM 에서의 화면 배치·UX 도 보지 못했습니다.
+1. **프론트엔드 브라우저 실사용**: `node --check`·가짜 DOM 스모크는 통과했지만, 실제 브라우저에서 화면 배치·UX 는 확인하지 못했습니다.
 2. **실제 Anthropic API.** 요청/응답 형식은 문서 기준으로 작성했고 실제 호출은 한 번도 해 보지 못했습니다. 모델 이름(claude-haiku-5-5 / claude-sonnet-5-5)도 API 로 확인하지 못했습니다. `scripts/verify_llm.py` 를 먼저 돌리세요. Message Batches 의 응답 필드(`processing_status`, `results_url`, JSONL 결과)도 같은 상태입니다.
 3. **Windows 동작**: hard link/rename 기반 무덮어쓰기 확정, 파일 잠금, OneDrive 동기화, 긴 경로, 안티바이러스. (테스트는 Windows 에서 돌았지만 실제 OneDrive 동기화 폴더에서는 미확인)
 4. **규모**: 대형 Vault(수만 노트) 스캔 시간·메모리, 200건 처리 시간은 측정하지 않았습니다.

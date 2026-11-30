@@ -1,5 +1,11 @@
 # CHANGELOG — Knowledge Organizer
 
+## [2026-11-30] 프론트엔드 스모크 차단 해소
+
+- **유형**: Verified
+- **내용**: Node.js 26.13.1 설치 후 `scripts/run_tests.py` 재실행 → `frontend smoke OK: 16 requests`. 전체 89건 실패 0.
+- **이유**: 이전에는 node 미설치로 프론트 스모크를 건너뛰었음.
+
 ## [2026-11-30] Phase H 검증: 실제 서버 기동 + HTTP 38/38
 
 - **유형**: Fixed / Verified

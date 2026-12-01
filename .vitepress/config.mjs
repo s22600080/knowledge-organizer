@@ -1,5 +1,6 @@
 export default {
   title: 'Digital Self',
+  cleanUrls: true,
   description: '근거 기반 개인 인지 모델링·재현 시스템 설계 (정제본)',
   themeConfig: {
     nav: [

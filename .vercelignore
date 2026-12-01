@@ -1,4 +1,4 @@
-﻿# Vercel: never upload these
+# Vercel: never upload these
 .vercel
 node_modules
 .obsidian/

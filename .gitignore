@@ -1,0 +1,28 @@
+﻿# local / OS
+.obsidian/
+.DS_Store
+Thumbs.db
+
+# secrets (never commit)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+service.json
+secrets/
+opencode.db*
+*.db
+*.db-shm
+*.db-wal
+
+# Digital Self PRIVATE data layers (do NOT publish)
+1-원본/
+2-근거/
+3-모델/
+4-기억/
+5-검증/
+7-일일/
+0-시작하기/변경기록.md
+6-설계/03-개인모델.md

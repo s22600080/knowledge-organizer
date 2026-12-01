@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
-db/
-logs/
+/db/
+/logs/
 .env
 ko_data/

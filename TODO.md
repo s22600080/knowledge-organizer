@@ -43,3 +43,11 @@ Vault: `C:\ai`
 - [x] `Digital Self` 보호 규칙 문서화
 - [x] 전체 테스트 통과 확인 (V-1: 89/89, 실패 0)
 - [x] 실제 FastAPI 서버 기동 + HTTP 38/38 (V-3)
+
+## 갱신 (2026-12-14)
+
+- 테스트: py -3 scripts/run_tests.py (PYTHONUTF8=1) → 93건 통과, 실패 0, 오류 0, 건너뜀 4 (기존 89건에서 증가: DB 스키마 버전 관리 테스트 추가)
+- 완료: DB 스키마 버전 관리(순번 마이그레이션), FastAPI lifespan 전환, GitHub Actions CI(.github/workflows/test.yml) 추가. 로컬 커밋 완료, 원격 push 대기
+- 완료: docs/TEST_LOG.txt는 테스트 실행마다 바뀌는 로그라서 git 추적에서 제외
+- 미확인: GitHub Actions 실제 실행 결과, Windows 실행 확인, 실제 LLM API 호출
+- 원격 저장소 s22600080/knowledge-organizer가 GitHub에 아직 없음 (push 실패 원인)

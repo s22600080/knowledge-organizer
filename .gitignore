@@ -4,3 +4,4 @@ __pycache__/
 /logs/
 .env
 ko_data/
+docs/TEST_LOG.txt

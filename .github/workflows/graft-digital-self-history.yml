@@ -1,0 +1,40 @@
+name: Graft digital-self history
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  graft:
+    if: github.repository == 's22600080/knowledge-organizer'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Connect original digital-self history without changing files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add ds https://github.com/s22600080/digital-self.git
+          git fetch ds main:refs/remotes/ds/main local-2026-12-14:refs/remotes/ds/local-2026-12-14
+          git rev-list ds/main ds/local-2026-12-14 > /tmp/old.txt
+          git log --name-only --pretty=format: ds/main ds/local-2026-12-14 | sort -u | sed '/^$/d' > /tmp/names.txt
+          if grep -Ei '(^|/)\.env|\.pem$|\.key$|(^|/)(private|raw|evidence)(/|$)' /tmp/names.txt; then
+            echo "Sensitive-looking file names found in the original history; stopping."
+            exit 1
+          fi
+          before=$(git rev-parse 'HEAD^{tree}')
+          git merge -s ours --allow-unrelated-histories --no-commit ds/main ds/local-2026-12-14
+          git commit -m "chore: digital-self 원본 커밋 이력을 연결 (파일 변경 없음)"
+          after=$(git rev-parse 'HEAD^{tree}')
+          test "$before" = "$after"
+          missing=0
+          while read -r sha; do
+            git merge-base --is-ancestor "$sha" HEAD || missing=$((missing + 1))
+          done < /tmp/old.txt
+          echo "original commits: $(wc -l < /tmp/old.txt), not connected: $missing"
+          test "$missing" -eq 0
+          git push origin HEAD:master

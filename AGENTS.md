@@ -11,7 +11,7 @@ tags: [digital-self, governance]
 
 # AGENTS.md — Digital Self 운영 지침
 
-이 문서는 Digital Self의 단일 운영 기준이다. 큰 틀은 E형 독립 인지 모델로 유지한다. 상세 설계는 `6-설계/`에 둔다.
+이 문서는 Digital Self의 단일 운영 기준이다. 큰 틀은 E형 독립 인지 모델로 유지한다. 상세 설계는 `design/`에 둔다.
 
 ## 1. 제품 정체성
 
@@ -42,8 +42,8 @@ tags: [digital-self, governance]
 | Model | `3-모델/` | 승인된 개인 모델 |
 | Memory | `4-기억/` | 승인된 사건·의미·절차·작업 기억 |
 | Simulation | `5-검증/` | 검증·예측 실험 |
-| Design | `6-설계/` | 설계·정책 |
-| Templates | `8-양식/` | 빈 양식 |
+| Design | `design/` | 설계·정책 |
+| Templates | `templates/` | 빈 양식 |
 
 원본은 Raw에 한 번만 보관하고 다른 층에서는 `source_refs` 또는 `evidence_refs`로 연결한다.
 
@@ -71,7 +71,7 @@ tags: [digital-self, governance]
 
 ## 5. 민감 자료
 
-- **개인모델 판단 근거 제외 (사용자 지시, 2026-12-01)**: TCI·CNS·KWAIS·SCT·eDISC·Big Five 등 심리·인지검사 및 임상 보고서 유래 자료는 원본/Evidence 보관만 허용하며, Identity·Value·Thinking·Decision 예측·판정의 근거로 사용하지 않는다. 기존 파생 모델 항목은 삭제하지 않고 `Deprecated` / `superseded`로 보존한다.
+- **개인모델 판단 근거 제외 (사용자 지시, 2026-12-01)**: 검사·임상 보고서 등 민감 평가 자료 유래 자료는 원본/Evidence 보관만 허용하며, Identity·Value·Thinking·Decision 예측·판정의 근거로 사용하지 않는다. 기존 파생 모델 항목은 삭제하지 않고 `Deprecated` / `superseded`로 보존한다.
 - 심리·인지검사 원문과 임상 서술은 Evidence에만 둔다.
 - Model·Simulation에는 검증된 수치·경향 요약과 `evidence_refs`만 사용한다.
 - 생년월일·학교·가족·계정 식별자·대화 원문은 필요한 최소 범위만 노출한다.
@@ -117,4 +117,4 @@ tags: [digital-self, governance]
 
 새 분석 문서는 가능한 한 `id`, `type`, `status`, `approval_status`, `created_at`, `updated_at`, `source_refs` 또는 `evidence_refs`를 가진다. 변경 이유·영향·승인·검증은 `0-시작하기/변경기록.md`에 기록한다. 과거 변경기록은 역사 기록으로 보존하고 현재 판단은 `0-시작하기/시작안내.md`·`0-시작하기/할일.md`를 기준으로 한다.
 
-관련 문서: `0-시작하기/시작안내.md`, `0-시작하기/할일.md`, `0-시작하기/변경기록.md`, `6-설계/`, `6-설계/12-미결정사항.md`
+관련 문서: `0-시작하기/시작안내.md`, `0-시작하기/할일.md`, `0-시작하기/변경기록.md`, `design/`, `design/12-미결정사항.md`

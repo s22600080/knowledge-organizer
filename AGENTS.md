@@ -72,7 +72,7 @@ tags: [digital-self, governance]
 ## 5. 민감 자료
 
 - **개인모델 판단 근거 제외 (사용자 지시, 2026-12-01)**: 검사·임상 보고서 등 민감 평가 자료 유래 자료는 원본/Evidence 보관만 허용하며, Identity·Value·Thinking·Decision 예측·판정의 근거로 사용하지 않는다. 기존 파생 모델 항목은 삭제하지 않고 `Deprecated` / `superseded`로 보존한다.
-- 심리·인지검사 원문과 임상 서술은 Evidence에만 둔다.
+- 민감 평가 원문과 임상 서술은 Evidence에만 둔다.
 - Model·Simulation에는 검증된 수치·경향 요약과 `evidence_refs`만 사용한다.
 - 생년월일·학교·가족·계정 식별자·대화 원문은 필요한 최소 범위만 노출한다.
 - 비밀번호·토큰·쿠키·API 키는 저장하지 않는다.

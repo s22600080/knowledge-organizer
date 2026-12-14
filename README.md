@@ -8,6 +8,15 @@ Obsidian Vault 에 **내가 승인한 새 노트만** 안전하게 만들어 주
 - 검증 현황·한계: `docs/VERIFICATION_STATUS.md`, 테스트 로그 `docs/TEST_LOG.txt`
 - 내 PC 에서 확인할 항목: `docs/WINDOWS_CHECKLIST.md`
 
+## 이 저장소가 담고 있는 것
+
+| 부분 | 내용 | 상태 |
+|---|---|---|
+| **Knowledge Organizer** (이 폴더의 앱) | 승인한 노트만 Vault에 만드는 로컬 도구. FastAPI + SQLite + HTML | 동작함. 자동 테스트 93건 통과 |
+| **Digital Self** (설계) | 개인 인지 모델을 근거와 승인 위에 쌓는 시스템의 설계 문서와 운영 원칙 | 문서만 있음. 실행 코드 없음 |
+
+앱은 Digital Self의 "근거를 모델에 반영하기 전에 승인한다"는 단계를 지키는 데 쓰려고 만들었습니다. 만들면서 겪은 실패와 점수, 고친 과정은 [`history/HISTORY.md`](history/HISTORY.md)에 있습니다.
+
 ## 위치
 - 프로젝트(코드·DB·로그): `C:\ai-projects\knowledge-organizer` — **Vault 밖**
 - Vault: `C:\ai`

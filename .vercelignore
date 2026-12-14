@@ -23,7 +23,7 @@ opencode.db*
 7-일일/
 0-시작하기/
 0-시작하기/변경기록.md
-6-설계/03-개인모델.md
-6-설계/99-설계참고/
-6-설계/이전-기록/
+design/03-개인모델.md
+design/99-설계참고/
+design/이전-기록/
 .vitepress/cache

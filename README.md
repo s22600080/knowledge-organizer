@@ -1,3 +1,5 @@
+> **이 저장소는 보관되었습니다.** 같은 내용과 커밋 기록은 [knowledge-organizer](https://github.com/s22600080/knowledge-organizer)의 [`archive/digital-self`](https://github.com/s22600080/knowledge-organizer/tree/master/archive/digital-self)로 옮겨졌고, 이후 작업은 그쪽에서 합니다.
+
 # Digital Self
 
 **개인의 인지 구조를 근거 기반으로 모델링·재현**하는 E형 독립 인지 시스템을 위한 **Obsidian 지식 볼트 + 설계 문서** 저장소입니다.

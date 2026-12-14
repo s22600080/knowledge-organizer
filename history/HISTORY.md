@@ -65,4 +65,4 @@ Knowledge Organizer의 패턴(승인 기반 저장, 불변 리비전, 저널, �
 
 ## 옛 저장소
 
-- [digital-self](https://github.com/s22600080/digital-self): 설계 문서의 원래 저장소(커밋 9개). 합친 뒤에는 이 저장소의 `archive/digital-self/`에서 같은 기록을 볼 수 있습니다.
+- digital-self: 설계 문서의 원래 저장소는 삭제했습니다. 파일은 이 저장소의 `archive/digital-self/`에 있고, 원본 커밋 16개(main 10개, 로컬 브랜치 6개)는 해시 그대로 이 저장소의 이력에 이어 붙였습니다(파일 변경 없는 병합 커밋). 먼저 가져온 이력과 같은 내용이 두 번 보일 수 있습니다.

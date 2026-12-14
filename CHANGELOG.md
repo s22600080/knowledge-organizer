@@ -37,3 +37,8 @@
   - fastapi / uvicorn / pydantic / PyYAML / python-multipart: 설치됨
   - Vault `C:\ai` 존재, `Digital Self/AGENTS.md` 존재
   - 기존 프로젝트 존재 → 덮어쓰지 않고 위치만 이전
+
+## 스키마 버전 관리 · lifespan (2026-12-14)
+- `init_db`: `NNN_*.sql` 순번 마이그레이션 + `schema_version` 표. 기존 DB는 001 적용으로 간주, 더 새로운 DB는 거부.
+- `@app.on_event("startup")` → `lifespan`. `main.py` 의 오래된 "실행해 보지 못했다" 주석 정리.
+- 테스트 4건 추가 (총 93건 통과).

@@ -1,11 +1,12 @@
 """FastAPI 진입점 — 얇은 HTTP 어댑터. 동작은 전부 backend/app.py(Api)에 있다.
 
 실행:  python -m backend.main        (또는 scripts/run.py)
-※ 이 파일은 개발 환경에 FastAPI 가 없어 직접 실행해 보지 못했다. scripts/verify_http.py 로 PC 에서 확인할 것.
+검증: scripts/verify_http.py 와 tests/ 로 확인한다 (docs/VERIFICATION_STATUS.md 참조).
 """
 from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import asynccontextmanager
 import os
 from pathlib import Path
 
@@ -28,17 +29,19 @@ config = AppConfig.from_env(DATA_DIR)
 _executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="ko-job")   # 참조를 유지해 작업이 사라지지 않게 한다
 api = Api(config, submit=lambda fn, args: _executor.submit(fn, *args))
 
-app = FastAPI(title="Knowledge Organizer (1-A)", version="1.5.0-1A", docs_url=None, redoc_url=None, openapi_url=None)
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    api.startup()
+    yield
+
+
+app = FastAPI(title="Knowledge Organizer (1-A)", version="1.5.0-1A", docs_url=None, redoc_url=None, openapi_url=None,
+              lifespan=lifespan)
 
 
 def _err(exc: ServiceError) -> JSONResponse:
     return JSONResponse(status_code=exc.status_code,
                         content={"detail": {"code": exc.code, "message": exc.message, **exc.extra}})
-
-
-@app.on_event("startup")
-def _startup() -> None:
-    api.startup()
 
 
 @app.middleware("http")

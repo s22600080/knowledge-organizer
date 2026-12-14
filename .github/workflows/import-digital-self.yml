@@ -20,8 +20,8 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/newren/git-filter-repo/main/git-filter-repo -o /tmp/git-filter-repo
           sudo install -m 0755 /tmp/git-subtree /usr/local/bin/git-subtree
           sudo install -m 0755 /tmp/git-filter-repo /usr/local/bin/git-filter-repo
-          git subtree --version
-          git filter-repo --version
+          command -v git-subtree
+          command -v git-filter-repo
       - name: Pull latest and import only allowed history
         shell: bash
         run: |

@@ -16,8 +16,12 @@ jobs:
           fetch-depth: 0
       - name: Install Git subtree and history filter
         run: |
-          sudo apt-get update
-          sudo apt-get install -y git-subtree git-filter-repo
+          curl -fsSL https://raw.githubusercontent.com/git/git/master/contrib/subtree/git-subtree.sh -o /tmp/git-subtree
+          curl -fsSL https://raw.githubusercontent.com/newren/git-filter-repo/main/git-filter-repo -o /tmp/git-filter-repo
+          sudo install -m 0755 /tmp/git-subtree /usr/local/bin/git-subtree
+          sudo install -m 0755 /tmp/git-filter-repo /usr/local/bin/git-filter-repo
+          git subtree --version
+          git filter-repo --version
       - name: Pull latest and import only allowed history
         shell: bash
         run: |

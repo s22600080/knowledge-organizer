@@ -50,6 +50,6 @@ python scripts/run.py
 ## 구성
 ```
 backend/  core/(경로·상태·검증·노트 생성)  services/(스캔·결과·저장·복구·백업)  ai/(파이프라인·클라이언트)  app.py(동작)  main.py(FastAPI)
-frontend/ index.html, app.js      tests/ 89개 + 프론트 스모크      scripts/ run, run_tests, verify_http, verify_llm      docs/
+frontend/ index.html, app.js      tests/ 93개 + 프론트 스모크      scripts/ run, run_tests, verify_http, verify_llm      docs/
 ```
 1-A 범위 밖(미구현): 기존 노트 수정/이동, 새 폴더 생성, File Watcher, 고급 충돌 해결, 유사 문서 상세 비교 — 해당 API 는 501 을 돌려줍니다.

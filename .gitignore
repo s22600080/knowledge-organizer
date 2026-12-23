@@ -5,3 +5,4 @@ __pycache__/
 .env
 ko_data/
 docs/TEST_LOG.txt
+release/

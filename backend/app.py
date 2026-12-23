@@ -24,6 +24,7 @@ from backend.services.idempotency import IdempotencyStore
 from backend.services.intake_service import IntakeService, decode_bytes
 from backend.services.recovery_service import RecoveryService
 from backend.services.result_service import ResultService, safety_check
+from backend.services.vault_finder import find_vaults
 from backend.services.vault_scanner_service import VaultScannerService
 
 MAX_PREVIEW_BYTES = 200 * 1024
@@ -128,6 +129,9 @@ class Api:
             return {"vaults": [dict(r) for r in conn.execute("SELECT vault_id,name,status,last_scanned_at FROM vaults")]}
         finally:
             conn.close()
+
+    def vault_candidates(self) -> dict:
+        return {"candidates": find_vaults()}
 
     def vault_rescan(self, vault_id: str) -> dict:
         """읽기 전용 재인덱싱. 저장된 경로를 그대로 다시 스캔한다(경로를 새로 받지 않는다)."""

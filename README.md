@@ -12,7 +12,7 @@ Obsidian Vault 에 **내가 승인한 새 노트만** 안전하게 만들어 주
 
 | 부분 | 내용 | 상태 |
 |---|---|---|
-| **Knowledge Organizer** (이 폴더의 앱) | 승인한 노트만 Vault에 만드는 로컬 도구. FastAPI + SQLite + HTML | 동작함. 자동 테스트 93건 통과 |
+| **Knowledge Organizer** (이 폴더의 앱) | 승인한 노트만 Vault에 만드는 로컬 도구. FastAPI + SQLite + HTML | 동작함. 자동 테스트 95건 통과 |
 | **Digital Self** (설계) | 개인 인지 모델을 근거와 승인 위에 쌓는 시스템의 설계 문서와 운영 원칙 | 문서만 있음. 실행 코드 없음 |
 
 앱은 Digital Self의 "근거를 모델에 반영하기 전에 승인한다"는 단계를 지키는 데 쓰려고 만들었습니다. 만들면서 겪은 실패와 점수, 고친 과정은 [`history/HISTORY.md`](history/HISTORY.md)에 있습니다.
@@ -22,7 +22,13 @@ Obsidian Vault 에 **내가 승인한 새 노트만** 안전하게 만들어 주
 - Vault: `C:\ai`
 - 데이터 기본값: `KO_HOME` 미지정 시 `C:\ai-projects\knowledge-organizer\ko_data`
 
-## 빠른 시작
+## 그냥 쓰기 (Windows, 설치할 것 없음)
+`KnowledgeOrganizer-Windows.zip`을 풀고 `start.bat`을 두 번 누릅니다. 브라우저가 열리면 찾아 둔 옵시디언 보관함을 고릅니다. 파이썬은 처음 켤 때 저절로 준비됩니다. 기록은 `%LOCALAPPDATA%\KnowledgeOrganizer`에 남습니다.
+
+- 묶음 만들기: `python packaging/build_windows.py`
+- `v`로 시작하는 태그를 올리면 GitHub이 Windows에서 켜 본 뒤 Releases에 올립니다. (`.github/workflows/windows-package.yml`)
+
+## 개발자용 시작
 ```bash
 pip install -r requirements.txt
 python scripts/run_tests.py                 # 전체 자동 테스트
@@ -50,6 +56,6 @@ python scripts/run.py
 ## 구성
 ```
 backend/  core/(경로·상태·검증·노트 생성)  services/(스캔·결과·저장·복구·백업)  ai/(파이프라인·클라이언트)  app.py(동작)  main.py(FastAPI)
-frontend/ index.html, app.js      tests/ 93개 + 프론트 스모크      scripts/ run, run_tests, verify_http, verify_llm      docs/
+frontend/ index.html, app.js      tests/ 95개 + 프론트 스모크      scripts/ run, run_tests, verify_http, verify_llm      docs/
 ```
 1-A 범위 밖(미구현): 기존 노트 수정/이동, 새 폴더 생성, File Watcher, 고급 충돌 해결, 유사 문서 상세 비교 — 해당 API 는 501 을 돌려줍니다.

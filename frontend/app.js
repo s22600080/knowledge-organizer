@@ -96,12 +96,23 @@ async function viewVault() {
     h("div", { class: "card" },
       h("h3", {}, "Vault 연결 및 읽기 전용 스캔"),
       h("p", { class: "muted" }, "스캔은 파일을 읽기만 합니다. 'Digital Self' 폴더와 .obsidian 등 시스템 폴더는 인덱싱하지 않습니다."),
+      h("div", { id: "vFound" }),
       h("div", { class: "row" }, h("input", { id: "vName", type: "text", placeholder: "Vault 이름" }), h("input", { id: "vPath", type: "text", placeholder: "Vault 절대 경로 (예: D:\\Obsidian\\MyVault)" })),
       h("div", { class: "row" }, h("button", { class: "primary", onclick: connectVault }, "연결 및 스캔"), h("button", { class: "secondary", onclick: rescan }, "다시 인덱싱(읽기 전용)"), h("button", { class: "secondary", onclick: disconnectVault }, "연결 해제"), msgBox("vMsg"))),
     h("div", { class: "card" }, h("h4", {}, "스캔 경고"), h("div", { id: "vWarn", class: "muted" }, "-")),
     h("div", { class: "card" }, h("h4", {}, "폴더"), h("div", { id: "vFolders", class: "muted" }, "-")));
   await refreshHealth();
   if (state.health && state.health.vault) { $("vName").value = state.health.vault.name; loadVaultDetails(); }
+  else findVaults();
+}
+// 옵시디언에서 열어 본 보관함을 버튼으로 보여 준다. 못 찾으면 경로를 직접 입력한다.
+async function findVaults() {
+  try {
+    const found = (await api("/api/vaults/candidates")).candidates || [];
+    if (!found.length) return;
+    $("vFound").replaceChildren(h("p", {}, "이 컴퓨터에서 찾은 옵시디언 보관함이에요. 쓸 것을 누르세요."),
+      h("div", { class: "row" }, ...found.map((v) => h("button", { class: "primary", title: v.path, onclick: () => { $("vName").value = v.name; $("vPath").value = v.path; connectVault(); } }, v.name))));
+  } catch (e) { side({ error: e.message }); }
 }
 async function connectVault() {
   const name = $("vName").value.trim(), root = $("vPath").value.trim();

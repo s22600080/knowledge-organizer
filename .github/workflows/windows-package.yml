@@ -1,0 +1,60 @@
+# 묶음을 만들고, 진짜 Windows에서 start.bat으로 켜지는지 확인한다. 태그(v…)를 올리면 Releases에 올린다.
+name: windows-package
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python packaging/build_windows.py
+        env: { PYTHONUTF8: "1" }
+      - name: 한글과 빈칸이 있는 폴더에서 켜 보기
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "내 앱 폴더"
+          Expand-Archive release/KnowledgeOrganizer-Windows.zip $dir
+          $env:KO_HOME = Join-Path $env:RUNNER_TEMP "내 기록"
+          $env:KO_NO_BROWSER = "1"
+          $env:KO_PORT = "8765"
+          $bat = Join-Path $dir "KnowledgeOrganizer\start.bat"
+          foreach ($round in 1, 2) {
+            $p = Start-Process cmd -ArgumentList "/c `"`"$bat`"`"" -PassThru -NoNewWindow
+            $ok = $false
+            foreach ($i in 1..90) {
+              Start-Sleep 2
+              try { if ((Invoke-WebRequest http://127.0.0.1:8765/api/system/health -UseBasicParsing).StatusCode -eq 200) { $ok = $true; break } } catch {}
+              if ($p.HasExited) { break }
+            }
+            taskkill /PID $p.Id /T /F | Out-Null
+            if (-not $ok) { throw "$round 번째 실행이 켜지지 않았어요." }
+            Start-Sleep 2
+          }
+          if (-not (Test-Path (Join-Path $env:KO_HOME "db\organizer.db"))) { throw "기록 폴더에 데이터가 없어요." }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KnowledgeOrganizer-Windows
+          path: release/KnowledgeOrganizer-Windows.zip
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: KnowledgeOrganizer-Windows }
+      - run: gh release create "$GITHUB_REF_NAME" KnowledgeOrganizer-Windows.zip --repo "$GITHUB_REPOSITORY" --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }

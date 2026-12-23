@@ -158,6 +158,11 @@ def vaults() -> dict:
     return api.vaults_list()
 
 
+@app.get("/api/vaults/candidates", dependencies=S)
+def vault_candidates() -> dict:
+    return api.vault_candidates()
+
+
 @app.post("/api/vaults/connect", dependencies=S)
 def vault_connect(body: VaultConnect) -> dict:
     return api.vault_connect(body.vault_id, body.name, body.root_path)

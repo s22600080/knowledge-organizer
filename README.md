@@ -1,4 +1,4 @@
-# Knowledge Organizer 1-A (v1.5)
+# 노트 정리함 (Knowledge Organizer 1.6)
 
 Obsidian Vault 에 **내가 승인한 새 노트만** 안전하게 만들어 주는 로컬 도구입니다.
 자료(TXT/붙여넣기) → 원본 보존 → AI 이해·폴더 추천 → 노트 초안 → 내가 편집 → 검증 → 승인 → 새 파일 생성(기존 파일은 절대 덮어쓰지 않음).
@@ -44,7 +44,7 @@ set KO_LLM_PROVIDER=anthropic
 python scripts/verify_llm.py                # 먼저 연결·모델 이름 확인
 python scripts/run.py
 ```
-환경변수 전체 목록은 `scripts/run.py` 상단 설명 참고. 폴더·화면 사용 순서: **1 Vault 연결 → 2 자료 입력 → 3 처리 큐 → 4 검토·승인 → (필요 시) 5 복구**.
+환경변수 전체 목록은 `scripts/run.py` 상단 설명 참고. 화면 순서: **보관함 고르기 → 새 노트(글 붙여 넣기) → 읽어 보고 "보관함에 저장"**. 저장하다 멈춘 것은 설정에서 마무리한다.
 
 ## 안전 보장 (모두 자동 테스트로 확인됨)
 - 승인 전에는 Vault 에 아무 파일도 생기지 않음. 스캔은 읽기 전용.

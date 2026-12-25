@@ -1,4 +1,4 @@
-Knowledge Organizer
+노트 정리함 (Knowledge Organizer)
 
 켜기
 1. 이 폴더의 압축을 완전히 풀어요. (압축 파일 안에서 바로 실행하면 안 켜져요)

@@ -35,7 +35,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="Knowledge Organizer (1-A)", version="1.5.0-1A", docs_url=None, redoc_url=None, openapi_url=None,
+app = FastAPI(title="Knowledge Organizer (1-A)", version="1.6.0", docs_url=None, redoc_url=None, openapi_url=None,
               lifespan=lifespan)
 
 

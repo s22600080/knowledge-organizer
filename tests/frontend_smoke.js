@@ -48,7 +48,7 @@ const t = ctx.__t;
   let sawRaw = false; walk(ids.editor, (n) => { if (n.tagName === "script" || n.tagName === "img" || n.tagName === "b") throw new Error("서버 문자열이 요소로 만들어짐: " + n.tagName); if (n.textContent && String(n.textContent).includes("<img src=x")) sawRaw = true; });
   if (!sawRaw) throw new Error("유사 문서 문자열이 텍스트로 표시되지 않음");
   if (t.state.sel.result_id !== "r1") throw new Error("결과 선택 실패");
-  ids.mdIn.value = "---\ntitle: x\n---\n본문"; ids.pathIn.value = "강의/<b>x</b>.md";
+  ids.mdIn.value = "---\ntitle: x\n---\n본문"; ids.pathIn.value = "강의/<b>x</b>.md"; ids.nameIn.value = "<b>x</b>"; ids.dirIn.value = "강의";
   await t.approve(); await wait();
   const ap = calls.filter((c) => c[1].includes("/approve"));
   if (!ap.length || !ap[0][2]["Idempotency-Key"]) throw new Error("승인 요청에 Idempotency-Key 없음");

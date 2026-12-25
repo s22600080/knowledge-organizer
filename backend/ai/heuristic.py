@@ -76,6 +76,9 @@ class HeuristicClient(LLMClient):
         u = json.loads(re.search(r"<understanding>\n(.*?)\n</understanding>", req.user, re.S).group(1))
         sents = _sentences(src)
         sections = []
+        # 제목, 정의, 절차, 결론에 따로 싣는 문장은 핵심 내용에서 되풀이하지 않는다.
+        elsewhere = {u.get("title", "").strip()} | {d["definition"] for d in u.get("definitions", [])} | set(u.get("procedures", [])) | set(u.get("conclusions", []))
+        sents = [s for s in sents if re.sub(r"^\d+[.)]\s*", "", s).strip() not in elsewhere]
         if sents:
             sections.append({"heading": "핵심 내용", "bullets": [{"text": s[:200], "origin": "SOURCE"} for s in sents[:12]]})
         if u.get("definitions"):

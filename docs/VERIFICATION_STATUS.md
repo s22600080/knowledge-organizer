@@ -52,3 +52,14 @@
 - 작성 화면 320·390·700·768·1024·1440px, 검토 화면 320·390·768·1024·1440px에서 가로 넘침이 없음을 확인했다. 데스크톱·모바일 스크린샷을 검수했고 모션 감소 설정과 브라우저 오류 없음도 확인했다.
 - 기본 브랜치와 비교해 기존 DOM ID·ID 선택자·이벤트 핸들러·API URL 보존을 확인했다. 외부 리소스는 없으며 SVG 파비콘도 동일 출처에서 제공한다.
 - 범위 밖: 실제 Anthropic 호출, 실제 사용자 Vault, Windows 실행·OneDrive·잠금 동작, Safari/Firefox. 기존 분석의 초단기 완료 시 첫 결과 조회 타이밍 문제와 매우 짧은 원문에서의 규칙 기반 초안 실패는 이번 표현 계층 개편에서 수정하지 않았다. 브라우저 성공 흐름은 충분한 길이의 자료를 사용하고 Job 응답에 300ms 지연을 둔 조건에서 검증했다.
+
+## 추가 (2026-12-27, 2세대 아카이브 카드 서랍)
+
+- 환경: Linux ARM64, Python 3.12.3, Node 22.23.4, 실제 Chromium. 임시 KO_HOME·가짜 Vault만 사용했다.
+- `python scripts/run_tests.py`: **95건 통과, 실패 0·오류 0·건너뜀 0**, Node DOM 스모크 통과. `npm ci` 감사 취약점 0, `npm run lint` JS 구문·CSS 검사, `python -m compileall -q backend scripts packaging tests` 통과.
+- `npm run test:e2e`: **16/16 통과**. 데스크톱 및 Pixel 7의 Android 사용자 에이전트·터치·모바일 뷰포트 Chromium에서 보관함 연결, 붙여넣기, 승인 전 파일 미생성, 내용·이름 편집, 승인 저장, 기존 노트 바이트 불변, 같은 이름 충돌, TXT 업로드, 보류·해제, 검색·분류, 백업·복구, 키보드 건너뛰기, 모션 감소, 테마 저장을 확인했다. 작성·목록·보관함·설정과 검토 화면 320·390·700·768·1024·1440px에서 가로 넘침이 없었다. 밝은/어두운 네 화면의 axe WCAG A/AA 자동 위반 0, 브라우저 JS 오류 0. 추가 모바일·다크 스크린샷 검사 2/2 통과.
+- 첫 결과 조회가 비어 있고 다음 Job 조회가 AWAITING_APPROVAL이면 결과를 다시 폴링하도록 경합을 수정했다. 이전 검증의 인위적인 Job 응답 지연 없이 정상 흐름을 통과했고, 두 조회 사이에 완료되는 상황도 회귀 검증했다.
+- 실제 FastAPI/uvicorn 서버의 `scripts/verify_http.py`: **38/38 통과**. 기존 DOM ID 보존과 `git diff --check` 통과. API·DB·승인 규칙·CSP·127.0.0.1 바인딩은 변경하지 않았다.
+- `python packaging/build_windows.py`: **19.3MB Windows ZIP 생성 성공**. 새 CSS·테마 스크립트와 기존 앱 파일·uv.exe·start.bat 포함, 배치 파일 CRLF를 확인했다. 기존 Windows workflow는 변경하지 않았다.
+- CI에 고정 npm 의존성, 구문/CSS 검사, 격리된 데스크톱·Android 터치 브라우저 E2E와 실패 추적 아티팩트를 추가했다. 최초 접근성 검사는 30초 제한을 넘겼으므로 90초로 조정했고 최종 전체 실행은 모두 통과했다.
+- **검증하지 않은 것:** 실제 Android 기기/네이티브 에뮬레이터, 실제 Windows start.bat 실행·OneDrive·파일 잠금, 실제 Anthropic 호출, Safari/Firefox, 사용자 Vault. 이 저장소에는 Android 앱/패키징/에뮬레이터 스크립트, 서비스 워커, TypeScript 타입 검사 또는 정적 export 빌드가 없다. 모바일 검사는 Android OS 실행을 의미하지 않는다. PR의 Windows CI 및 새 브라우저 CI 결과는 병합 전에 별도로 확인해야 한다.

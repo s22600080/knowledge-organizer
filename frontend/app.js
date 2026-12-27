@@ -71,7 +71,7 @@ const PLAIN = {
   PATH_OCCUPIED: "그 폴더에 같은 이름의 노트가 이미 있어요. 기존 노트는 그대로예요. 이름을 바꿔 주세요.", PATH_BUSY: "이 노트를 저장하는 중이에요. 잠시 뒤에 다시 눌러 주세요.", IO_ERROR: "파일을 쓰지 못했어요. 기존 노트는 그대로예요. 다시 눌러 주세요.", IO_ERROR_AFTER_COMMIT: "노트는 만들어졌는데 마무리가 덜 됐어요. 설정의 '끝나지 않은 저장'을 확인해 주세요.",
   BUDGET_EXCEEDED: "이번 달에 정해 둔 AI 사용량을 다 썼어요.", INVALID_HOST: "이 주소로는 열 수 없어요.", REVISION_CONFLICT: "다른 창에서 먼저 고쳤어요. 새로 불러왔으니 확인해 주세요.",
 };
-const RESULT = { GENERATED: ["고칠 곳이 있어요", "warn"], EDITED: ["고칠 곳이 있어요", "warn"], REVIEW_REQUIRED: ["확인해 주세요", "warn"], APPROVED: ["저장 준비", ""], SAVING: ["저장하는 중", ""], SAVED: ["저장했어요", "good"], REJECTED: ["버렸어요", ""], DEFERRED: ["나중에 보기", ""], CONFLICT: ["이름이 겹쳐요", "bad"], SAVE_FAILED: ["저장하지 못했어요", "bad"], NEEDS_REANALYSIS: ["다시 정리해야 해요", "warn"], NEEDS_RECOVERY: ["확인이 필요해요", "bad"] };
+const RESULT = { GENERATED: ["고칠 곳이 있어요", "warn"], EDITED: ["고칠 곳이 있어요", "warn"], REVIEW_REQUIRED: ["확인해 주세요", "warn"], APPROVED: ["저장 준비", "good"], SAVING: ["저장하는 중", ""], SAVED: ["저장했어요", "good"], REJECTED: ["버렸어요", ""], DEFERRED: ["나중에 보기", ""], CONFLICT: ["이름이 겹쳐요", "bad"], SAVE_FAILED: ["저장하지 못했어요", "bad"], NEEDS_REANALYSIS: ["다시 정리해야 해요", "warn"], NEEDS_RECOVERY: ["확인이 필요해요", "bad"] };
 const JOB = { UPLOADED: "차례를 기다려요", ANALYZING: "정리하는 중", AWAITING_APPROVAL: "확인해 주세요", SAVING: "저장하는 중", COMPLETED: "저장했어요", FAILED: "정리하지 못했어요", CANCELLED: "그만뒀어요", REJECTED: "버렸어요", ON_HOLD: "나중에 보기", NEEDS_RECOVERY: "확인이 필요해요" };
 const STAGE = { "Content Understanding": "글을 읽고 있어요", Classification: "어울리는 폴더를 찾고 있어요", Retrieval: "비슷한 노트가 있는지 보고 있어요", Structuring: "노트 모양으로 다듬고 있어요", Validation: "마지막으로 확인하고 있어요" };
 const CHECK = { PATH_VALID: "노트 이름을 쓸 수 있어요", PATH_NOT_BLOCKED: "보호된 폴더가 아니에요", VAULT_EXISTS: "보관함이 있어요", INSIDE_VAULT_NO_SYMLINK: "보관함 안에 저장돼요", PARENT_FOLDER_EXISTS: "폴더가 있어요", PARENT_WRITABLE: "폴더에 쓸 수 있어요", TARGET_FREE: "같은 이름의 노트가 없어요" };
@@ -84,10 +84,20 @@ const when = (t) => { const d = new Date(t); return d.toDateString() === new Dat
 const VIEWS = [["input", "새 노트"], ["queue", "정리한 것"], ["vault", "보관함"], ["history", "설정"]];
 function renderNav() {
   const nav = $("nav"); nav.replaceChildren(); const at = { review: "queue", recovery: "history" }[state.view] || state.view;
-  for (const [id, label] of VIEWS) nav.append(h("button", { type: "button", class: at === id ? "active" : "", "aria-current": at === id ? "page" : null, onclick: () => go(id) }, label));
+  for (const [id, label] of VIEWS) nav.append(h("button", { type: "button", class: at === id ? "active" : "", "aria-current": at === id ? "page" : null, onclick: () => go(id) }, h("span", { class: "nav-icon " + id, "aria-hidden": "true" }), label));
 }
 function go(view) { state.view = view; renderNav(); const fn = { vault: viewVault, input: viewInput, queue: viewQueue, review: viewReview, recovery: viewRecovery, history: viewHistory }[view]; stopPoll(); fn(); }
 function stopPoll() { if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; } }
+function eyebrow(text) { return h("p", { class: "eyebrow" }, text); }
+function inputGuide() {
+  return h("aside", { class: "guide", "aria-label": "노트 정리 순서" },
+    h("h2", {}, "흩어진 생각이 노트가 되기까지"),
+    h("ol", {},
+      h("li", {}, h("strong", {}, "자료 넣기"), h("p", {}, "필기, 회의록, 읽은 글. 정리하고 싶은 원문을 넣어 주세요.")),
+      h("li", {}, h("strong", {}, "초안 확인하기"), h("p", {}, "노트의 내용과 저장할 폴더를 살펴보고 자유롭게 고쳐요.")),
+      h("li", {}, h("strong", {}, "내 승인으로 저장"), h("p", {}, "직접 저장을 눌러야 보관함에 새 마크다운 파일이 생겨요."))),
+    h("div", { class: "guide-note" }, h("b", {}, "기존 노트는 건드리지 않아요."), h("br"), "같은 이름이 있으면 멈춰요. 덮어쓰거나 폴더를 새로 만들지 않아요."));
+}
 function msgBox(id) { return h("span", { id, class: "muted", role: "status" }); }
 function setMsg(id, text, kind) { const el = $(id); if (!el) return; el.textContent = text; el.className = kind === "err" ? "err" : kind === "ok" ? "ok" : "muted"; }
 
@@ -104,8 +114,8 @@ async function refreshHealth() {
 
 // ---------------------------------------------------------------- 보관함
 async function viewVault() {
-  $("main").replaceChildren(h("h1", {}, "노트를 넣을 보관함"), h("p", { class: "muted" }, "옵시디언 보관함(Vault) 폴더를 골라요. 폴더 이름과 노트 제목만 읽고, 있던 노트는 고치거나 지우지 않아요."),
-    h("div", { class: "card" }, h("div", { id: "vFound" }),
+  $("main").replaceChildren(eyebrow("VAULT / 보관함 연결"), h("h1", {}, "노트를 넣을 보관함"), h("p", { class: "muted" }, "옵시디언 보관함(Vault) 폴더를 골라요. 폴더 이름과 노트 제목만 읽고, 있던 노트는 고치거나 지우지 않아요."),
+    h("div", { class: "card" }, h("div", { class: "panel-heading" }, h("span", {}, "보관함 연결"), h("span", {}, "READ ONLY SCAN")), h("div", { id: "vFound" }),
       h("details", { id: "vMore" }, h("summary", {}, "폴더 주소를 직접 넣기"),
         h("div", { class: "two" }, h("label", {}, "이름", h("input", { id: "vName", type: "text", placeholder: "예: 내 노트" })), h("label", {}, "폴더 주소", h("input", { id: "vPath", type: "text", placeholder: "예: D:\\Obsidian\\내 노트" }))),
         h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: connectVault }, "이 폴더 쓰기"))),
@@ -147,11 +157,12 @@ async function loadVaultDetails() {
 // ---------------------------------------------------------------- 새 노트
 async function viewInput() {
   const d = state.draft, ai = state.health && state.health.generator_mode === "LLM";
-  $("main").replaceChildren(h("h1", {}, "어떤 글을 노트로 정리할까요?"), h("p", { class: "muted" }, "강의 필기, 회의 기록, 읽은 글을 그대로 붙여 넣으세요. 확인하기 전에는 보관함에 아무것도 만들지 않아요."),
-    h("div", { class: "card" }, h("label", {}, "정리할 글", h("textarea", { id: "rawText", placeholder: "여기에 붙여 넣거나, 메모장 파일(.txt)을 끌어다 놓으세요.", oninput: (e) => { d.text = e.target.value; } })),
+  $("main").replaceChildren(eyebrow("CAPTURE / 새 노트"), h("h1", {}, "어떤 글을 노트로 정리할까요?"), h("p", { class: "muted" }, "강의 필기, 회의 기록, 읽은 글을 그대로 붙여 넣으세요. 확인하기 전에는 보관함에 아무것도 만들지 않아요."),
+    h("div", { class: "input-layout" }, h("div", { class: "card" },
+      h("div", { class: "panel-heading" }, h("span", {}, "원문 작성"), h("span", {}, "PLAIN TEXT → MARKDOWN")), h("label", {}, "정리할 글", h("textarea", { id: "rawText", placeholder: "여기에 붙여 넣거나, 메모장 파일(.txt)을 끌어다 놓으세요.", oninput: (e) => { d.text = e.target.value; } })),
       h("div", { class: "two" }, h("label", {}, "제목 (안 적으면 첫 줄로 정해요)", h("input", { id: "titleHint", type: "text", oninput: (e) => { d.title = e.target.value; } })), h("label", {}, "넣을 폴더", h("select", { id: "folderSel", onchange: (e) => { d.folder = e.target.value; } }, h("option", { value: "" }, "알아서 골라 주세요")))),
       h("div", { class: "row" }, h("button", { type: "button", class: "primary", onclick: submitPaste }, "정리하기"), h("label", { class: "file" }, "메모장 파일 열기", h("input", { id: "txtFile", type: "file", accept: ".txt,text/plain", onchange: submitTxt })), msgBox("inMsg")),
-      h("p", { class: "muted", style: "margin:16px 0 0" }, ai ? "AI가 정리해요. 넣은 글과 폴더 이름, 노트 제목이 Anthropic으로 가요. 있던 노트의 내용은 보내지 않아요." : "이 컴퓨터 안에서만 정리해요. 중요한 문장을 추리고 폴더를 골라 주는 정도예요.")));
+      h("p", { class: "muted privacy-line", style: "margin:16px 0 0" }, ai ? "AI가 정리해요. 넣은 글과 폴더 이름, 노트 제목이 Anthropic으로 가요. 있던 노트의 내용은 보내지 않아요." : "이 컴퓨터 안에서만 정리해요. 중요한 문장을 추리고 폴더를 골라 주는 정도예요.")), inputGuide()));
   $("rawText").value = d.text; $("titleHint").value = d.title;
   const area = $("rawText"); for (const [n, on] of [["dragover", true], ["dragleave", false], ["drop", false]]) area.addEventListener(n, (e) => { e.preventDefault(); area.classList[on ? "add" : "remove"]("drop"); if (n === "drop" && e.dataTransfer.files[0]) sendFile(e.dataTransfer.files[0]); });
   try {
@@ -176,7 +187,7 @@ async function sendFile(f) {
 
 // ---------------------------------------------------------------- 정리한 것 목록
 async function viewQueue() {
-  $("main").replaceChildren(h("h1", {}, "정리한 것"), h("p", { class: "muted" }, "확인하고 저장해야 보관함에 노트가 생겨요."), h("div", { class: "card" }, h("div", { id: "queueList" }, "불러오는 중이에요…")));
+  $("main").replaceChildren(eyebrow("LIBRARY / 정리한 노트"), h("h1", {}, "정리한 것"), h("p", { class: "muted" }, "확인하고 저장해야 보관함에 노트가 생겨요."), h("div", { class: "card" }, h("div", { id: "queueList" }, "불러오는 중이에요…")));
   await loadQueue(); state.pollTimer = setInterval(loadQueue, 2000);
 }
 async function loadQueue() {
@@ -185,7 +196,7 @@ async function loadQueue() {
     const names = await Promise.all(jobs.map(async (j) => { if (state.names[j.job_id]) return state.names[j.job_id]; if (["UPLOADED", "ANALYZING"].includes(j.status)) return null; try { const r = (await api(`/api/jobs/${encodeURIComponent(j.job_id)}/results`)).results[0]; return r ? (state.names[j.job_id] = splitPath(r.proposed_path)[1]) : null; } catch (e) { return null; } }));
     if (state.view !== "queue") return;
     el.replaceChildren(...(jobs.length ? jobs.map((j, i) => h("div", { class: "item" }, h("div", {}, h("b", {}, names[i] || j.title_hint || "새 노트"), h("span", { class: "tag " + (j.status === "FAILED" ? "bad" : j.status === "COMPLETED" ? "good" : j.status === "AWAITING_APPROVAL" ? "warn" : "") }, JOB[j.status] || j.status), h("span", { class: "muted" }, " · " + when(j.created_at))),
-      ["FAILED", "CANCELLED"].includes(j.status) ? h("button", { type: "button", class: "secondary", onclick: () => jobAct(j.job_id, "retry") }, "다시 정리하기") : h("button", { type: "button", class: j.status === "AWAITING_APPROVAL" ? "primary" : "secondary", onclick: () => openJob(j.job_id) }, j.status === "AWAITING_APPROVAL" ? "확인하기" : "보기"))) : [h("p", {}, "아직 없어요."), h("button", { type: "button", class: "primary", onclick: () => go("input") }, "첫 노트 만들기")]));
+      ["FAILED", "CANCELLED"].includes(j.status) ? h("button", { type: "button", class: "secondary", onclick: () => jobAct(j.job_id, "retry") }, "다시 정리하기") : h("button", { type: "button", class: j.status === "AWAITING_APPROVAL" ? "primary" : "secondary", onclick: () => openJob(j.job_id) }, j.status === "AWAITING_APPROVAL" ? "확인하기" : "보기"))) : [h("div", { class: "empty-state" }, h("span", { class: "empty-symbol", "aria-hidden": "true" }, "+"), h("h2", {}, "첫 노트를 기다리고 있어요"), h("p", {}, "흩어진 글을 넣고 정리해 보세요. 초안을 확인한 뒤 저장할 수 있어요."), h("button", { type: "button", class: "primary", onclick: () => go("input") }, "첫 노트 만들기"))]));
   } catch (e) { /* 다음에 다시 불러온다 */ }
 }
 state.names = {};
@@ -233,7 +244,7 @@ function renderEditor() {
   const x = state.sel, ed = $("editor"); if (!x || !ed) return; const [dir, name] = splitPath(x.proposed_path), [, body] = splitNote(x.markdown_content), can = canEditStatus(x.status), [word, kind] = RESULT[x.status] || [x.status, ""];
   const folders = (state.folders || []).map((f) => f.path); if (dir && !folders.includes(dir)) folders.unshift(dir);
   const failed = (x.safety_checks || []).filter((c) => !c.ok), saved = x.status === "SAVED";
-  ed.replaceChildren(h("h1", {}, saved ? "보관함에 저장했어요" : x.status === "REJECTED" ? "버린 노트예요" : "이대로 저장할까요?"), h("p", { class: "tag " + kind }, saved ? x.proposed_path : word),
+  ed.replaceChildren(eyebrow("REVIEW / 노트 검토"), h("h1", {}, saved ? "보관함에 저장했어요" : x.status === "REJECTED" ? "버린 노트예요" : "이대로 저장할까요?"), h("p", { class: "tag " + kind }, saved ? x.proposed_path : word),
     h("div", { class: "work" },
       h("div", { class: "page" }, h("div", { id: "paper" }, preview(body)), h("textarea", { id: "mdIn", "aria-label": "노트 내용", style: "display:none", oninput: markDirty })),
       h("div", { class: "card", style: "margin-top:0" },
@@ -286,7 +297,7 @@ async function resumeDeferred() { await guarded(async () => { try { await post(`
 
 // ---------------------------------------------------------------- 저장하다 멈춘 것
 async function viewRecovery() {
-  $("main").replaceChildren(h("h1", {}, "저장하다 멈춘 노트"), h("p", { class: "muted" }, "컴퓨터가 꺼지는 등으로 저장이 끝나지 않은 노트예요. 보관함의 노트는 지우거나 덮어쓰지 않아요."), h("div", { id: "recList" })); loadRecovery();
+  $("main").replaceChildren(eyebrow("RECOVERY / 안전하게 마무리"), h("h1", {}, "저장하다 멈춘 노트"), h("p", { class: "muted" }, "컴퓨터가 꺼지는 등으로 저장이 끝나지 않은 노트예요. 보관함의 노트는 지우거나 덮어쓰지 않아요."), h("div", { id: "recList" })); loadRecovery();
 }
 const REC_TEXT = {
   IDEMPOTENT_COMPLETE_DB: "노트는 제대로 만들어졌어요. 기록만 마무리하면 돼요.", RESUME_FROM_TEMP: "이어서 저장할 수 있어요.", CLEANUP_TEMP_AND_MARK_FAILED: "저장하던 파일이 깨졌어요. 치우고 다시 저장할 수 있게 할게요.",
@@ -303,7 +314,8 @@ async function runRecovery(op, action) { try { side(await post(`/api/system/reco
 // ---------------------------------------------------------------- 설정
 async function viewHistory() {
   const hl = state.health || {}, ai = hl.generator_mode === "LLM";
-  $("main").replaceChildren(h("h1", {}, "설정"),
+  $("main").replaceChildren(eyebrow("PREFERENCES / 작업 환경"), h("h1", {}, "설정"),
+    h("p", { class: "muted" }, "정리 방식과 백업, 저장 기록을 한곳에서 확인해요."),
     h("div", { class: "card" }, h("h2", {}, "정리하는 방법"), h("p", {}, ai ? "AI로 정리해요." : "이 컴퓨터 안에서만 정리해요. 넣은 글이 밖으로 나가지 않아요."), h("p", { id: "usage", class: "muted" })),
     h("div", { class: "card" }, h("h2", {}, "기록 백업"), h("p", { class: "muted" }, "넣은 글과 정리한 기록을 이 컴퓨터에 한 벌 더 둬요. 보관함의 노트는 옵시디언에서 따로 백업해 주세요."), h("div", { class: "row" }, h("button", { type: "button", class: "secondary", onclick: doBackup }, "지금 백업하기"), msgBox("bkMsg"))),
     h("div", { class: "card" }, h("h2", {}, "끝나지 않은 저장"), h("p", { class: "muted" }, hl.pending_recovery ? `${hl.pending_recovery}개 있어요.` : "없어요."), h("button", { type: "button", class: "secondary", onclick: () => go("recovery") }, "살펴보기")),

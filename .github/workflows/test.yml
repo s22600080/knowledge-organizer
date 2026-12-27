@@ -15,7 +15,7 @@ jobs:
       - run: python -m compileall -q backend scripts packaging tests
       - run: python scripts/run_tests.py
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

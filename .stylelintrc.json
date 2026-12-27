@@ -1,0 +1,10 @@
+{
+  "rules": {
+    "block-no-empty": true,
+    "color-no-invalid-hex": true,
+    "declaration-block-no-duplicate-properties": true,
+    "property-no-unknown": true,
+    "no-invalid-double-slash-comments": true,
+    "function-calc-no-unspaced-operator": true
+  }
+}

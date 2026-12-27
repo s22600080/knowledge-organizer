@@ -3,6 +3,7 @@
 const SESSION = { token: document.querySelector('meta[name="ko-session"]').content };
 const state = {
   vaultId: "vault-main", view: "vault", connected: true,
+  queueQuery: "", queueFilter: "all", queueJobs: [],
   jobId: null, results: [], sel: null, // sel: 선택된 결과 객체(서버 값)
   dirty: false, approveKey: null, busy: false, pollTimer: null, draft: { text: "", title: "", folder: "" }, log: "", edit: false,
 };
@@ -86,7 +87,7 @@ function renderNav() {
   const nav = $("nav"); nav.replaceChildren(); const at = { review: "queue", recovery: "history" }[state.view] || state.view;
   for (const [id, label] of VIEWS) nav.append(h("button", { type: "button", class: at === id ? "active" : "", "aria-current": at === id ? "page" : null, onclick: () => go(id) }, h("span", { class: "nav-icon " + id, "aria-hidden": "true" }), label));
 }
-function go(view) { state.view = view; renderNav(); const fn = { vault: viewVault, input: viewInput, queue: viewQueue, review: viewReview, recovery: viewRecovery, history: viewHistory }[view]; stopPoll(); fn(); }
+function go(view) { state.view = view; renderNav(); $("viewLabel").textContent = ({ input: "새 노트", queue: "정리한 것", vault: "보관함", history: "설정", review: "노트 검토", recovery: "안전하게 마무리" })[view] || "노트 정리함"; const fn = { vault: viewVault, input: viewInput, queue: viewQueue, review: viewReview, recovery: viewRecovery, history: viewHistory }[view]; stopPoll(); fn(); if ($("main").focus) $("main").focus({ preventScroll: true }); }
 function stopPoll() { if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; } }
 function eyebrow(text) { return h("p", { class: "eyebrow" }, text); }
 function inputGuide() {
@@ -187,17 +188,28 @@ async function sendFile(f) {
 
 // ---------------------------------------------------------------- 정리한 것 목록
 async function viewQueue() {
-  $("main").replaceChildren(eyebrow("LIBRARY / 정리한 노트"), h("h1", {}, "정리한 것"), h("p", { class: "muted" }, "확인하고 저장해야 보관함에 노트가 생겨요."), h("div", { class: "card" }, h("div", { id: "queueList" }, "불러오는 중이에요…")));
+  $("main").replaceChildren(eyebrow("LIBRARY / 정리한 노트"), h("h1", {}, "정리한 것"), h("p", { class: "muted" }, "확인하고 저장해야 보관함에 노트가 생겨요."), h("div", { class: "catalog-tools" },
+      h("label", {}, "카드 찾기", h("input", { id: "queueSearch", type: "search", placeholder: "노트 제목으로 찾기", value: state.queueQuery, oninput: (e) => { state.queueQuery = e.target.value; renderQueue(); } })),
+      h("label", {}, "분류", h("select", { id: "queueFilter", onchange: (e) => { state.queueFilter = e.target.value; renderQueue(); } }, h("option", { value: "all" }, "모든 카드"), h("option", { value: "AWAITING_APPROVAL" }, "확인할 카드"), h("option", { value: "COMPLETED" }, "저장한 카드"), h("option", { value: "ON_HOLD" }, "나중에 볼 카드")))),
+    h("div", { class: "card" }, h("div", { class: "panel-heading" }, h("span", {}, "나의 노트 카드"), h("span", {}, "LIBRARY CATALOG")), h("p", { id: "queueCount", role: "status" }), h("div", { id: "queueList" }, "불러오는 중이에요…")));
+  $("queueFilter").value = state.queueFilter;
   await loadQueue(); state.pollTimer = setInterval(loadQueue, 2000);
 }
 async function loadQueue() {
   try {
     const { jobs } = await api("/api/jobs?limit=30"); const el = $("queueList"); if (!el || state.view !== "queue") return stopPoll();
-    const names = await Promise.all(jobs.map(async (j) => { if (state.names[j.job_id]) return state.names[j.job_id]; if (["UPLOADED", "ANALYZING"].includes(j.status)) return null; try { const r = (await api(`/api/jobs/${encodeURIComponent(j.job_id)}/results`)).results[0]; return r ? (state.names[j.job_id] = splitPath(r.proposed_path)[1]) : null; } catch (e) { return null; } }));
+    await Promise.all(jobs.map(async (j) => { if (state.names[j.job_id]) return state.names[j.job_id]; if (["UPLOADED", "ANALYZING"].includes(j.status)) return null; try { const r = (await api(`/api/jobs/${encodeURIComponent(j.job_id)}/results`)).results[0]; return r ? (state.names[j.job_id] = splitPath(r.proposed_path)[1]) : null; } catch (e) { return null; } }));
     if (state.view !== "queue") return;
-    el.replaceChildren(...(jobs.length ? jobs.map((j, i) => h("div", { class: "item" }, h("div", {}, h("b", {}, names[i] || j.title_hint || "새 노트"), h("span", { class: "tag " + (j.status === "FAILED" ? "bad" : j.status === "COMPLETED" ? "good" : j.status === "AWAITING_APPROVAL" ? "warn" : "") }, JOB[j.status] || j.status), h("span", { class: "muted" }, " · " + when(j.created_at))),
-      ["FAILED", "CANCELLED"].includes(j.status) ? h("button", { type: "button", class: "secondary", onclick: () => jobAct(j.job_id, "retry") }, "다시 정리하기") : h("button", { type: "button", class: j.status === "AWAITING_APPROVAL" ? "primary" : "secondary", onclick: () => openJob(j.job_id) }, j.status === "AWAITING_APPROVAL" ? "확인하기" : "보기"))) : [h("div", { class: "empty-state" }, h("span", { class: "empty-symbol", "aria-hidden": "true" }, "+"), h("h2", {}, "첫 노트를 기다리고 있어요"), h("p", {}, "흩어진 글을 넣고 정리해 보세요. 초안을 확인한 뒤 저장할 수 있어요."), h("button", { type: "button", class: "primary", onclick: () => go("input") }, "첫 노트 만들기"))]));
+    state.queueJobs = jobs; renderQueue();
   } catch (e) { /* 다음에 다시 불러온다 */ }
+}
+function renderQueue() {
+  const el = $("queueList"); if (!el || state.view !== "queue") return;
+  const q = state.queueQuery.trim().toLocaleLowerCase("ko-KR");
+  const jobs = state.queueJobs.filter((j) => (state.queueFilter === "all" || j.status === state.queueFilter) && (state.names[j.job_id] || j.title_hint || "새 노트").toLocaleLowerCase("ko-KR").includes(q));
+  $("queueCount").textContent = `최근 ${state.queueJobs.length}개 중 ${jobs.length}개의 카드`;
+  el.replaceChildren(...(jobs.length ? jobs.map((j) => h("div", { class: "item" }, h("div", {}, h("b", {}, state.names[j.job_id] || j.title_hint || "새 노트"), h("span", { class: "tag " + (j.status === "FAILED" ? "bad" : j.status === "COMPLETED" ? "good" : j.status === "AWAITING_APPROVAL" ? "warn" : "") }, JOB[j.status] || j.status), h("span", { class: "muted" }, " · " + when(j.created_at))),
+      ["FAILED", "CANCELLED"].includes(j.status) ? h("button", { type: "button", class: "secondary", onclick: () => jobAct(j.job_id, "retry") }, "다시 정리하기") : h("button", { type: "button", class: j.status === "AWAITING_APPROVAL" ? "primary" : "secondary", onclick: () => openJob(j.job_id) }, j.status === "AWAITING_APPROVAL" ? "확인하기" : "보기"))) : [h("div", { class: "empty-state" }, h("span", { class: "empty-symbol", "aria-hidden": "true" }, "+"), h("h2", {}, state.queueJobs.length ? "맞는 카드가 없어요" : "첫 노트를 기다리고 있어요"), h("p", {}, state.queueJobs.length ? "다른 제목으로 찾거나 분류를 바꿔 보세요. 최근 30개의 카드를 찾을 수 있어요." : "흩어진 글을 넣고 정리해 보세요. 초안을 확인한 뒤 저장할 수 있어요."), h("button", { type: "button", class: "primary", onclick: () => go("input") }, "첫 노트 만들기"))]));
 }
 state.names = {};
 async function jobAct(id, act) { try { side(await post(`/api/jobs/${encodeURIComponent(id)}/${act}`)); if (act === "retry") openJob(id); else go("queue"); } catch (e) { alert(e.message); } }
@@ -213,14 +225,14 @@ async function viewReview() {
 async function loadResults(keepId) {
   try {
     const r = await api(`/api/jobs/${encodeURIComponent(state.jobId)}/results`); state.results = r.results || []; const el = $("resList"); if (!el) return;
-    if (!state.results.length) { const j = await api(`/api/jobs/${encodeURIComponent(state.jobId)}`); waiting(el, j); if (["UPLOADED", "ANALYZING"].includes(j.status) && !state.pollTimer) state.pollTimer = setInterval(() => loadResults(), 900); if (!["UPLOADED", "ANALYZING"].includes(j.status)) stopPoll(); return; }
+    if (!state.results.length) { const j = await api(`/api/jobs/${encodeURIComponent(state.jobId)}`); waiting(el, j); if (["UPLOADED", "ANALYZING", "AWAITING_APPROVAL"].includes(j.status) && !state.pollTimer) state.pollTimer = setInterval(() => loadResults(), 900); if (!["UPLOADED", "ANALYZING", "AWAITING_APPROVAL"].includes(j.status)) stopPoll(); return; }
     stopPoll(); el.replaceChildren();
     if (state.results.length > 1) el.append(h("div", { class: "row" }, state.results.map((x) => h("button", { type: "button", class: "secondary", onclick: () => select(x.result_id) }, splitPath(x.proposed_path)[1]))));
     select(keepId || (state.sel && state.sel.result_id) || state.results[0].result_id);
   } catch (e) { const el = $("resList"); if (el) el.textContent = e.message; }
 }
 function waiting(el, j) {
-  const run = ["UPLOADED", "ANALYZING"].includes(j.status);
+  const run = ["UPLOADED", "ANALYZING", "AWAITING_APPROVAL"].includes(j.status);
   el.replaceChildren(h("h1", {}, run ? "정리하고 있어요" : JOB[j.status] || "정리하지 못했어요"), h("div", { class: "card" }, run ? h("div", { class: "bar" }, h("i", { style: `width:${Math.max(6, Number(j.progress) || 0)}%` })) : null,
     h("p", { role: "status" }, run ? STAGE[j.current_stage] || "차례를 기다리고 있어요" : PLAIN[j.error_code] || "넣은 글은 남아 있어요. 다시 해 보세요."),
     run ? h("button", { type: "button", class: "secondary", onclick: () => jobAct(state.jobId, "cancel") }, "그만두기") : h("button", { type: "button", class: "primary", onclick: () => jobAct(state.jobId, "retry") }, "다시 정리하기")));

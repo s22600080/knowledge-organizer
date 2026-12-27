@@ -1,0 +1,14 @@
+{
+  "name": "knowledge-organizer-ui-checks",
+  "private": true,
+  "scripts": {
+    "lint": "node --check frontend/app.js && node --check frontend/theme.js && node --check tests/frontend_smoke.js && node --check tests/browser.spec.js && node --check playwright.config.js && stylelint frontend/styles.css",
+    "test": "node tests/frontend_smoke.js",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.1",
+    "@playwright/test": "1.58.2",
+    "stylelint": "16.26.1"
+  }
+}

@@ -8,6 +8,21 @@ Obsidian Vault 에 **내가 승인한 새 노트만** 안전하게 만들어 주
 - 검증 현황·한계: `docs/VERIFICATION_STATUS.md`, 테스트 로그 `docs/TEST_LOG.txt`
 - 내 PC 에서 확인할 항목: `docs/WINDOWS_CHECKLIST.md`
 
+## 아카이브 카드 서랍 UI
+
+크림색 종이, 잉크 테두리와 카드 탭으로 자료 입력·검토·보관함·설정을 하나의 서재처럼 구성했습니다. 상단에서 밝은/어두운 아카이브 모드를 전환하며, 정리한 것 화면에서는 최근 30개의 노트를 제목과 상태로 찾을 수 있습니다. 외부 폰트나 CDN 없이 Windows 묶음에서도 같은 화면을 제공합니다.
+
+개발용 브라우저 검사에는 Node 22와 Python 서버 의존성이 필요합니다. 앱 실행에는 Node가 필요하지 않습니다.
+
+```bash
+npm ci
+npm run lint                         # JavaScript 구문 + CSS 검사
+npx playwright install chromium
+npm run test:e2e                     # 임시 데이터만 사용, 16개 데스크톱/폰 브라우저 검사
+```
+
+별도 가상환경을 사용하면 `KO_PYTHON`에 Python 실행 경로를 지정하세요. 시스템 Chromium을 사용하려면 `KO_CHROMIUM_PATH`를 지정할 수 있습니다. Android 프로젝트는 실제 OS 에뮬레이터가 아니라 Pixel 7 터치 브라우저 프로필입니다. 기존 Python 자동 테스트 및 Windows ZIP 빌드는 아래 명령을 그대로 사용합니다.
+
 ## 이 저장소가 담고 있는 것
 
 | 부분 | 내용 | 상태 |

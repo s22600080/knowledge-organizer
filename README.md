@@ -27,7 +27,7 @@ npm run test:e2e                     # 임시 데이터만 사용, 16개 데스�
 
 | 부분 | 내용 | 상태 |
 |---|---|---|
-| **Knowledge Organizer** (이 폴더의 앱) | 승인한 노트만 Vault에 만드는 로컬 도구. FastAPI + SQLite + HTML | 동작함. 자동 테스트 95건 통과 |
+| **Knowledge Organizer** (이 폴더의 앱) | 승인한 노트만 Vault에 만드는 로컬 도구. FastAPI + SQLite + HTML | 동작함. 자동 테스트 100건 통과 |
 | **Digital Self** (설계) | 개인 인지 모델을 근거와 승인 위에 쌓는 시스템의 설계 문서와 운영 원칙 | 문서만 있음. 실행 코드 없음 |
 
 앱은 Digital Self의 "근거를 모델에 반영하기 전에 승인한다"는 단계를 지키는 데 쓰려고 만들었습니다. 만들면서 겪은 실패와 점수, 고친 과정은 [`history/HISTORY.md`](history/HISTORY.md)에 있습니다.

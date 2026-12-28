@@ -35,7 +35,9 @@ def normalize_relative_path(raw: str) -> str:
     """NFC 정규화 + '/' 통일 후 검증된 상대 경로를 돌려준다."""
     if raw is None or not str(raw).strip():
         raise PathValidationError("PATH_EMPTY", "경로가 비어 있습니다.")
-    s = unicodedata.normalize("NFC", str(raw)).strip()
+    # Do not silently trim a path component: Windows ignores trailing dots/spaces,
+    # which could make the saved file name differ from the one the user reviewed.
+    s = unicodedata.normalize("NFC", str(raw))
     if "\\" in s:
         # 백슬래시는 구분자로 받아주지 않는다(Windows 입력 혼동 방지: 명시적으로 '/'만 허용)
         raise PathValidationError("PATH_BACKSLASH", "경로 구분자는 '/'만 사용할 수 있습니다.")
